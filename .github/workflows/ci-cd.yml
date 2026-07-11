@@ -34,7 +34,7 @@ jobs:
         run: flake8 app/ tests/ run.py --max-line-length=100 --exclude=__pycache__
 
       - name: Exécution des tests unitaires (pytest)
-        run: pytest tests/ -v --tb=short
+        run: python -m pytest tests/ -v --tb=short
 
   # ---------- JOB 2 : Construction et publication de l'image Docker (CD) ----------
   build-and-push:
