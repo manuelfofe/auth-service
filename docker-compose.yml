@@ -1,0 +1,14 @@
+services:
+  auth-service:
+    build: .
+    container_name: auth-service
+    ports:
+      - "5000:5000"
+    environment:
+      - SECRET_KEY=dev-secret-change-in-production
+      - DATABASE_URL=sqlite:///auth.db
+    volumes:
+      - auth-data:/app/instance
+
+volumes:
+  auth-data:
