@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auth Service — Console de test</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #12161f;
+    --panel-border: #232936;
+    --text: #e6e9ef;
+    --text-dim: #7c8598;
+    --accent: #4fd1c5;
+    --accent-dim: #2c7a72;
+    --success: #6ee7b7;
+    --error: #f87171;
+    --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+  }
+
+  header {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  header .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 8px var(--success);
+  }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  header .sub {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1px;
+    background: var(--panel-border);
+    min-height: calc(100vh - 65px);
+  }
+
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg);
+    padding: 24px 28px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .tab.active {
+    background: var(--accent-dim);
+    color: var(--bg);
+    background: var(--accent);
+  }
+
+  .form-group { margin-bottom: 14px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  input:focus { border-color: var(--accent); }
+
+  .btn {
+    width: 100%;
+    padding: 11px 0;
+    margin-top: 6px;
+    border: none;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #06231f;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+
+  .btn:hover { opacity: 0.88; }
+  .btn:active { opacity: 0.7; }
+  .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+  }
+
+  .session-box {
+    margin-top: 20px;
+    padding: 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+
+  .session-box .label {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+
+  .session-box .value {
+    font-family: var(--mono);
+    font-size: 12px;
+    word-break: break-all;
+    color: var(--success);
+  }
+
+  .session-box .empty {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* Console panel */
+  .console {
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .console-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .console-header h2 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+
+  .console-log {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    overflow-y: auto;
+    max-height: 70vh;
+  }
+
+  .entry { margin-bottom: 16px; }
+
+  .entry .line {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+
+  .entry .time { color: var(--text-dim); }
+  .entry .method { font-weight: 700; }
+  .entry .method.ok { color: var(--success); }
+  .entry .method.err { color: var(--error); }
+  .entry .path { color: var(--text); }
+  .entry .status { margin-left: auto; }
+  .entry .status.ok { color: var(--success); }
+  .entry .status.err { color: var(--error); }
+
+  .entry pre {
+    margin: 6px 0 0 0;
+    padding: 10px 12px;
+    background: #0a0d13;
+    border-radius: 5px;
+    color: var(--text-dim);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .console-log .placeholder {
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+
+  .console-log .placeholder .cursor {
+    display: inline-block;
+    width: 7px; height: 14px;
+    background: var(--accent);
+    margin-left: 4px;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hint {
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: var(--text-dim);
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="dot"></div>
+  <h1>auth-service</h1>
+  <span class="sub">console de test — /register · /login · /profile</span>
+</header>
+
+<main>
+  <div class="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="register">Inscription</div>
+      <div class="tab" data-tab="login">Connexion</div>
+    </div>
+
+    <form id="register-form">
+      <div class="form-group">
+        <label for="reg-username">Username</label>
+        <input id="reg-username" type="text" placeholder="ivan" required>
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email</label>
+        <input id="reg-email" type="email" placeholder="ivan@test.com" required>
+      </div>
+      <div class="form-group">
+        <label for="reg-password">Password</label>
+        <input id="reg-password" type="password" placeholder="min. 6 caractères" required>
+      </div>
+      <button class="btn" type="submit">Créer le compte</button>
+    </form>
+
+    <form id="login-form" style="display:none;">
+      <div class="form-group">
+        <label for="login-username">Username</label>
+        <input id="login-username" type="text" placeholder="ivan" required>
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" placeholder="••••••••" required>
+      </div>
+      <button class="btn" type="submit">Se connecter</button>
+    </form>
+
+    <div class="session-box">
+      <div class="label">Session courante</div>
+      <div id="session-content" class="empty">Aucun token — connecte-toi pour en obtenir un.</div>
+    </div>
+
+    <button id="profile-btn" class="btn btn-secondary" style="margin-top:10px;">GET /profile</button>
+  </div>
+
+  <div class="console">
+    <div class="console-header">
+      <h2>Journal des requêtes</h2>
+      <button id="clear-btn" class="btn-secondary" style="width:auto;padding:6px 12px;font-size:11px;border-radius:5px;">Effacer</button>
+    </div>
+    <div class="console-log" id="log">
+      <div class="placeholder">En attente d'une requête<span class="cursor"></span></div>
+    </div>
+    <div class="hint">Base de données : ouvre <code>instance/auth.db</code> (ou le fichier configuré) avec l'extension SQLite Viewer dans VS Code pour voir la table <code>users</code> se remplir en direct.</div>
+  </div>
+</main>
+
+<script>
+  const API = ''; // même origine, pas besoin d'URL complète
+
+  const tabs = document.querySelectorAll('.tab');
+  const registerForm = document.getElementById('register-form');
+  const loginForm = document.getElementById('login-form');
+  const log = document.getElementById('log');
+  const sessionContent = document.getElementById('session-content');
+  const profileBtn = document.getElementById('profile-btn');
+  const clearBtn = document.getElementById('clear-btn');
+
+  let token = null;
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const isRegister = tab.dataset.tab === 'register';
+      registerForm.style.display = isRegister ? 'block' : 'none';
+      loginForm.style.display = isRegister ? 'none' : 'block';
+    });
+  });
+
+  function timestamp() {
+    const d = new Date();
+    return d.toTimeString().split(' ')[0];
+  }
+
+  function logRequest(method, path, status, body) {
+    // Retire le placeholder au premier appel
+    const placeholder = log.querySelector('.placeholder');
+    if (placeholder) placeholder.remove();
+
+    const ok = status >= 200 && status < 300;
+    const entry = document.createElement('div');
+    entry.className = 'entry';
+    entry.innerHTML = `
+      <div class="line">
+        <span class="time">${timestamp()}</span>
+        <span class="method ${ok ? 'ok' : 'err'}">${method}</span>
+        <span class="path">${path}</span>
+        <span class="status ${ok ? 'ok' : 'err'}">${status}</span>
+      </div>
+      <pre>${JSON.stringify(body, null, 2)}</pre>
+    `;
+    log.appendChild(entry);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function updateSession() {
+    if (token) {
+      sessionContent.classList.remove('empty');
+      sessionContent.classList.add('value');
+      sessionContent.textContent = token;
+    } else {
+      sessionContent.classList.add('empty');
+      sessionContent.classList.remove('value');
+      sessionContent.textContent = 'Aucun token — connecte-toi pour en obtenir un.';
+    }
+  }
+
+  async function call(method, path, payload, useAuth) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (useAuth && token) headers['Authorization'] = 'Bearer ' + token;
+
+    const res = await fetch(API + path, {
+      method,
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    logRequest(method, path, res.status, data);
+    return { status: res.status, data };
+  }
+
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await call('POST', '/register', {
+      username: document.getElementById('reg-username').value,
+      email: document.getElementById('reg-email').value,
+      password: document.getElementById('reg-password').value,
+    }, false);
+  });
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const { status, data } = await call('POST', '/login', {
+      username: document.getElementById('login-username').value,
+      password: document.getElementById('login-password').value,
+    }, false);
+    if (status === 200 && data.token) {
+      token = data.token;
+      updateSession();
+    }
+  });
+
+  profileBtn.addEventListener('click', async () => {
+    await call('GET', '/profile', null, true);
+  });
+
+  clearBtn.addEventListener('click', () => {
+    log.innerHTML = '<div class="placeholder">En attente d\'une requête<span class="cursor"></span></div>';
+  });
+</script>
+
+</body>
+</html>
