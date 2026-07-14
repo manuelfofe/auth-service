@@ -1,8 +1,14 @@
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 from app.models import db, User
 from app.utils import generate_token, token_required
 
 auth_bp = Blueprint("auth", __name__)
+
+
+@auth_bp.route("/", methods=["GET"])
+def index():
+    """Сервирует веб-интерфейс для тестирования API (регистрация/вход/профиль)."""
+    return render_template("index.html")
 
 
 @auth_bp.route("/health", methods=["GET"])
